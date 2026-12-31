@@ -53,7 +53,7 @@ main{position:relative;z-index:2;min-height:100svh;display:flex;flex-direction:c
 .earth-say{position:fixed;z-index:9;left:0;top:0;max-width:200px;padding:9px 13px;border-radius:15px;background:#f7f2ff;color:#35284c;font-size:12px;font-weight:700;text-align:center;box-shadow:0 8px 30px #0005;opacity:0;pointer-events:none;transition:opacity .3s}
 .earth-say.show{opacity:1}
 .blackout{position:fixed;inset:0;z-index:31;background:#000;opacity:0;pointer-events:none;transition:opacity .7s}
-.blackout.show{opacity:.96;pointer-events:auto}
+.blackout.show{opacity:.6;pointer-events:auto}
 .party{position:fixed;z-index:22;right:10px;top:45%;display:flex;align-items:center;gap:12px;transition:top 4s ease-in-out,opacity .5s}
 .party[hidden]{display:none}.party.left{right:auto;left:10px;flex-direction:row-reverse}
 .party .celebrate-launch{margin:0;animation:bob 2.4s ease-in-out infinite}
@@ -115,6 +115,11 @@ svg,img{-webkit-user-drag:none}
 .wish-wrap,.wish-wrap{margin-top:-42px;min-height:120px}
 .below{margin-top:0}
 @media(max-width:520px){.intro{margin-top:18px}.universe{height:80vw;min-height:290px}.wish-wrap{margin-top:-30px;min-height:120px}}
+.wboard{align-content:center;gap:10px}.wboard p{margin:0}
+.vids{display:grid;gap:8px;width:100%;visibility:hidden;opacity:0;transition:.4s}.vids.show{visibility:visible;opacity:1}
+.vids button{font:800 14px "Nunito Sans",sans-serif;padding:10px 8px;border:0;border-radius:20px;background:#2b2350;color:#ffe4a6;cursor:pointer}
+.player{position:fixed;inset:0;z-index:40;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:18px;background:#000e}
+.player.show{display:flex}.player video{width:min(100%,720px);max-height:70vh;border-radius:14px;background:#000}.player p{margin:0;text-align:center}
 </style></head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="willie" viewBox="0 0 120 155">
@@ -147,7 +152,7 @@ svg,img{-webkit-user-drag:none}
   <div class="footer">Made of stardust & friendship</div>
 </main>
 <div class="mouse" id="mouse"><div class="mouse-talk" id="mouseTalk">I tried catching it too! 😂</div><svg viewBox="0 0 120 155" aria-hidden="true"><use href="#willie"/></svg></div>
-<div class="scene" id="scene"><div class="flyer"><svg class="hero" id="hero" viewBox="0 0 120 155" role="img" aria-label="Mickey Mouse"><use href="#willie"/></svg><div class="wboard"><p id="wtext"></p></div></div><button class="return-btn" id="closeScene">Back to orbit</button></div><canvas id="rain"></canvas><div class="blackout" id="blackout"></div><div class="party" id="party" hidden><span class="party-label">Click here for fun</span><button class="celebrate-launch" id="celebrateLaunch" aria-label="Click here for fun">🎉</button></div><div class="earth-say" id="earthSay" role="status"></div><div class="toast" id="toast"></div><div class="wish-result" id="wishResult"><div class="wish-result-card"><div class="eyebrow">WISH RECEIVED ✨</div><h2>Your wish is on its way.</h2><p>The universe heard you. Tap the 🎉 floating at the side for a celebration.</p><div><button class="return-btn" id="returnOrbit">Back to orbit</button></div></div></div>
+<div class="scene" id="scene"><div class="flyer"><svg class="hero" id="hero" viewBox="0 0 120 155" role="img" aria-label="Mickey Mouse"><use href="#willie"/></svg><div class="wboard"><p id="wtext"></p><div class="vids" id="vids"><button data-v="ambitious">Ambitious</button><button data-v="false-hope">False hope</button><button data-v="comefront">Comefront</button></div></div></div><button class="return-btn" id="closeScene">Back to orbit</button></div><canvas id="rain"></canvas><div class="player" id="player"><video id="video" controls playsinline></video><p id="vmsg" role="status"></p><button class="return-btn" id="closeVideo">Back to the board</button></div><div class="blackout" id="blackout"></div><div class="party" id="party" hidden><span class="party-label">Click here for fun</span><button class="celebrate-launch" id="celebrateLaunch" aria-label="Click here for fun">🎉</button></div><div class="earth-say" id="earthSay" role="status"></div><div class="toast" id="toast"></div><div class="wish-result" id="wishResult"><div class="wish-result-card"><div class="eyebrow">WISH RECEIVED ✨</div><h2>Your wish is on its way.</h2><p>The universe heard you. Tap the 🎉 floating at the side for a celebration.</p><div><button class="return-btn" id="returnOrbit">Back to orbit</button></div></div></div>
 <div class="celebration" id="celebration" aria-live="polite"><div class="celebrate-content"><div class="celebrate-kicker">A little joy from our little universe</div><h2 class="celebrate-title">HAPPY NEW YEAR<br>2027! 🥳</h2><div class="chat-wish">✨ New year, new memories, and endless reasons to smile! <small>✓✓</small></div><div class="board-scene">
 <svg class="mickey" viewBox="0 0 120 155" role="img" aria-label="Black-and-white Mickey Mouse beside a greeting board"><use href="#willie"/></svg>
 <div class="board"><div class="board-label">A little note for everyone</div><div class="board-message" id="boardMessage"></div></div></div><button class="celebrate-close" id="closeCelebration">Back to the universe ✨</button></div></div>
@@ -187,7 +192,7 @@ $('#sound').addEventListener('click',()=>{if(soundOn){soundOn=false;stopMusic();
 // ===== Party button =====
 const party=$('#party'),blackout=$('#blackout');
 function endIntro(){blackout.classList.remove('show');party.classList.remove('intro-on')}
-setTimeout(function intro(){if(window.sceneOn||finaleShown){party.hidden=false;return}party.hidden=false;party.classList.add('intro-on');blackout.classList.add('show');setTimeout(endIntro,3800)},12000);
+setTimeout(function intro(){if(window.sceneOn||finaleShown){party.hidden=false;return}party.hidden=false;party.classList.add('intro-on');blackout.classList.add('show');drops=[];tail=[];trails=[];document.querySelector('.shoot')?.classList.remove('go');setTimeout(endIntro,3800)},12000);
 blackout.addEventListener('click',endIntro);$('#celebrateLaunch').addEventListener('click',endIntro);
 setInterval(()=>{if(party.hidden||party.classList.contains('intro-on'))return;const top=(16+Math.random()*62)+'%';
  if(Math.random()<.3){party.style.opacity=0;setTimeout(()=>{party.classList.toggle('left');party.style.top=top;party.style.opacity=1},500)}else party.style.top=top},5000);
@@ -246,7 +251,7 @@ function orbitFrame(t){
  if(look!==lastLook){lastLook=look;const root=document.documentElement.style;root.setProperty('--season',mix(A.bg,B.bg,f));root.setProperty('--shade',(i===0?.3+.7*f:i===3?1-.7*f:1));for(const k of ['sea','deep','land','cap','halo'])root.setProperty('--'+k,mix(A[k],B[k],f));seasonLabel.textContent=MONTHS[Math.floor(m)%12]+' · '+near.name;if(held)collect(SEASONS.indexOf(near))}
  // seasonal tail
  const px=c.x+x,py=c.y+y;
- if(!calm&&lastPos&&Math.hypot(px-lastPos.x,py-lastPos.y)>.2&&t-lastDrop>(held?30:80)){lastDrop=t;const type=near.tail;
+ if(!calm&&!party.classList.contains('intro-on')&&lastPos&&Math.hypot(px-lastPos.x,py-lastPos.y)>.2&&t-lastDrop>(held?30:80)){lastDrop=t;const type=near.tail;
   tail.push({x:px+(Math.random()-.5)*30,y:py+(Math.random()-.5)*30,vx:(Math.random()-.5)*.5,vy:type==='ember'?-.4:type==='leaf'?.7:.45,size:3+Math.random()*3,r:Math.random()*TAU,spin:(Math.random()-.5)*.004,born:t,life:1300+Math.random()*700,type,alt:Math.random()<.5})}
  lastPos={x:px,y:py};
  // Earth's speech bubble follows it and stays on screen
@@ -259,8 +264,8 @@ const rain=$('#rain'),rc=rain.getContext('2d');let drops=[];
 function rainSize(){rain.width=innerWidth;rain.height=innerHeight}addEventListener('resize',rainSize);rainSize();
 const sprites=[['✿','#ffb6d6'],['✿','#d6b6ff'],['★','#ffe58a'],['❄','#dff4ff'],['●','#ffffff']].map(([ch,col])=>{const c=document.createElement('canvas');c.width=c.height=32;const x=c.getContext('2d');x.font=(ch==='●'?10:18)+'px serif';x.textAlign='center';x.textBaseline='middle';x.shadowColor=x.fillStyle=col;x.shadowBlur=4;x.fillText(ch,16,16);return c});
 const pick=()=>sprites[Math.random()*sprites.length|0];
-function rainBurst(n){for(let i=0;i<70*n;i++)drops.push({x:Math.random()*innerWidth,y:-Math.random()*innerHeight,vx:(Math.random()-.5)*.6,vy:1.2+Math.random()*2,g:0,s:14+Math.random()*18,img:pick()});drops=drops.slice(-900)}
-function pop(x,y){for(let i=0;i<22;i++){const a=i/22*Math.PI*2,v=1.5+Math.random()*2.5;drops.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:.06,s:12+Math.random()*10,img:pick(),life:60})}}
+function rainBurst(n){for(let i=0;i<30*n;i++)drops.push({x:Math.random()*innerWidth,y:-Math.random()*innerHeight,vx:(Math.random()-.5)*.6,vy:1.2+Math.random()*2,g:0,s:14+Math.random()*18,img:pick()});drops=drops.slice(-900)}
+function pop(x,y){for(let i=0;i<10;i++){const a=i/10*Math.PI*2,v=1.5+Math.random()*2.5;drops.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:.06,s:12+Math.random()*10,img:pick(),life:60})}}
 (function fall(){rc.clearRect(0,0,rain.width,rain.height);drops=drops.filter(d=>d.y<innerHeight+30&&d.life!==0);for(const d of drops){d.x+=d.vx+Math.sin(d.y/40)*.4;d.y+=d.vy;d.vy+=d.g;if(d.life)d.life--;rc.drawImage(d.img,d.x-(d.w||d.s)/2,d.y-d.s/2,d.w||d.s,d.s)}requestAnimationFrame(fall)})();
 
 // ===== Laugh sound on every escape =====
@@ -282,8 +287,8 @@ const scene=$('#scene'),hero=$('#hero'),wtext=$('#wtext');let typer,placer,sound
 const wishes=['May your 2027 be full of laughter, kindness and lovely surprises!','May every dream you carry into 2027 find its way to you!','Wishing you good health, good friends and a bright 2027!'];let wishNo=0;
 function openScene(){window.sceneOn=true;soundBefore=soundOn;if(!hasSong)startMusic();const e=earth.getBoundingClientRect(),ex=e.left+e.width/2,ey=e.top+e.height/2;scene.style.setProperty('--ex',ex+'px');scene.style.setProperty('--ey',ey+'px');
  const h=hero.getBoundingClientRect();scene.style.setProperty('--dx',ex-(h.left+h.width/2)+'px');scene.style.setProperty('--dy',ey-(h.top+h.height/2)+'px');
- wtext.textContent='';scene.classList.add('show');const note=wishes[wishNo++%wishes.length];
- placer=setTimeout(()=>{rainBurst(2);let i=0;typer=setInterval(()=>{wtext.textContent=note.slice(0,++i);if(i>=note.length)clearInterval(typer)},45)},1500)}
+ wtext.textContent='';$('#vids').classList.remove('show');scene.classList.add('show');const note=wishes[wishNo++%wishes.length];
+ placer=setTimeout(()=>{rainBurst(2);let i=0;typer=setInterval(()=>{wtext.textContent=note.slice(0,++i);if(i>=note.length){clearInterval(typer);$('#vids').classList.add('show')}},45)},1500)}
 $('#closeScene').addEventListener('click',()=>{clearTimeout(placer);clearInterval(typer);scene.classList.remove('show');window.sceneOn=false;stopMusic();if(!hasSong){soundOn=soundBefore;$('#sound').textContent=soundOn?'♪ SOUND ON':'♪ SOUND OFF'}});
 addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(window.sceneOn)$('#closeScene').click();else{$('#closeCountdown').click();endIntro()}});
 
@@ -292,7 +297,7 @@ const found=new Set();
 function collect(i){if(found.has(i))return;found.add(i);$('#badges').children[i].classList.add('got');if(found.size===4){rainBurst(3);showToast('You travelled a whole year! 🏆')}}
 $('.sun').addEventListener('click',e=>{const b=e.currentTarget.getBoundingClientRect();pop(b.left+b.width/2,b.top+b.height/2)});
 addEventListener('contextmenu',e=>e.preventDefault());
-addEventListener('pointerdown',e=>{if(!e.target.closest('button,.earth,.sun,.scene,.countdown,.blackout'))pop(e.clientX,e.clientY)});
+addEventListener('pointerdown',e=>{if(!party.classList.contains('intro-on')&&!e.target.closest('button,.earth,.sun,.scene,.countdown,.blackout'))pop(e.clientX,e.clientY)});
 function countTick(){const d=Math.max(0,targetTime()-Date.now()),z=n=>String(Math.floor(n)).padStart(2,'0');$('#timer').innerHTML=d?[[d/36e5,'hours'],[d/6e4%60,'minutes'],[d/1e3%60,'seconds']].map(([n,l])=>`<span><b>${z(n)}</b>${l}</span>`).join(''):'<strong>2027 is here! 🎉</strong>'}countTick();setInterval(countTick,1000);
 // ===== The blue line: paint the whole orbit to complete a year =====
 const painted=new Set();let years=0,from=null,lastMonth=-1,warned=false;
@@ -314,7 +319,7 @@ function drawYear(){paint();if(!painted.size)return;const c=center(),step=TAU/36
 
 // ===== Catch the shooting star =====
 const star=document.createElement('button');star.className='shoot';star.textContent='🌠';star.setAttribute('aria-label','Catch the shooting star');document.body.appendChild(star);let caught=0;
-function shoot(){if(window.sceneOn)return;star.style.top=(8+Math.random()*60)+'%';star.classList.remove('go');void star.offsetWidth;star.classList.add('go')}
+function shoot(){if(window.sceneOn||party.classList.contains('intro-on'))return;star.style.top=(8+Math.random()*60)+'%';star.classList.remove('go');void star.offsetWidth;star.classList.add('go')}
 star.addEventListener('pointerdown',e=>{star.classList.remove('go');pop(e.clientX,e.clientY);showToast(`Star caught! ${++caught} so far ⭐`);if(caught%5===0)rainBurst(3)});
 setTimeout(()=>{shoot();setInterval(shoot,14000)},18000);
 window.tailReady=true;requestAnimationFrame(orbitFrame);
@@ -322,10 +327,20 @@ window.tailReady=true;requestAnimationFrame(orbitFrame);
 // ===== Background song: put your file at music/song.mp3 =====
 const song=new Audio('music/song.mp3');song.loop=true;song.volume=.6;var hasSong=true;
 song.addEventListener('error',()=>hasSong=false);
-function syncSong(){if(soundOn&&hasSong)song.play().catch(()=>{});else song.pause()}
+var videoOpen=false;
+function syncSong(){if(videoOpen)return;if(soundOn&&hasSong)song.play().catch(()=>{});else song.pause()}
 function firstTap(e){removeEventListener('pointerup',firstTap,true);removeEventListener('keydown',firstTap,true);
  if(!hasSong||(e.target.closest&&e.target.closest('#sound')))return;soundOn=true;$('#sound').textContent='♪ SOUND ON';syncSong()}
 addEventListener('pointerup',firstTap,true);addEventListener('keydown',firstTap,true);
 $('#sound').addEventListener('click',()=>{removeEventListener('pointerup',firstTap,true);syncSong()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)song.pause();else syncSong()});
+
+// ===== Videos: put the files in the videos folder =====
+const player=$('#player'),video=$('#video'),vmsg=$('#vmsg');
+document.querySelectorAll('#vids button').forEach(b=>b.addEventListener('click',()=>{videoOpen=true;song.pause();laughSound.pause();stopMusic();drops=[];vmsg.textContent='';
+ player.classList.add('show');video.src='videos/'+b.dataset.v+'.mp4';video.play().catch(()=>{})}));
+video.addEventListener('error',()=>{if(videoOpen)vmsg.textContent='Video not found. Add '+video.getAttribute('src')+' next to index.html.'});
+function closeVideo(){if(!videoOpen)return;videoOpen=false;video.pause();video.removeAttribute('src');video.load();player.classList.remove('show');syncSong()}
+$('#closeVideo').addEventListener('click',closeVideo);$('#closeScene').addEventListener('click',closeVideo);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&videoOpen){e.stopImmediatePropagation();closeVideo()}},true);
 </script></body></html>
