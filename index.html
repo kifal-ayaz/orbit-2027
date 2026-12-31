@@ -109,6 +109,12 @@ svg,img{-webkit-user-drag:none}
 .face{position:absolute;inset:0;z-index:3;display:grid;place-items:center;font-size:clamp(44px,9vw,66px);opacity:0;pointer-events:none}
 .earth.laugh .face{opacity:1;animation:giggle .3s ease-in-out infinite}
 @keyframes giggle{25%{transform:rotate(-16deg) scale(1.1)}75%{transform:rotate(16deg)}}
+/* lift the 2027 button and the text under it */
+.intro{margin-top:clamp(14px,2.5vh,30px)}
+.universe{height:min(88vw,430px);min-height:300px}
+.wish-wrap,.wish-wrap{margin-top:-42px;min-height:120px}
+.below{margin-top:0}
+@media(max-width:520px){.intro{margin-top:18px}.universe{height:80vw;min-height:290px}.wish-wrap{margin-top:-30px;min-height:120px}}
 </style></head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="willie" viewBox="0 0 120 155">
@@ -151,7 +157,7 @@ const $=s=>document.querySelector(s), wish=$('#wish'), wrap=$('#wishWrap'), bubb
 const messages=['Oops! Too slow 😂','You can’t catch me!','You can’t catch me until it is 2027 🥳','Seriously? Give it a rest!','Okay, okay… you win. Tap 2027!'];
 function showToast(t){toast.textContent=t;toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('show'),2300)}
 function beep(freq=520,dur=.08){if(!soundOn)return;try{audioCtx ||= new (window.AudioContext||window.webkitAudioContext)();let o=audioCtx.createOscillator(),g=audioCtx.createGain();o.frequency.value=freq;o.type='sine';g.gain.setValueAtTime(.045,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+dur);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+dur)}catch(e){}}
-function moveWish(){if(done||wish.dataset.caught==='true')return;escapes++;let r=wrap.getBoundingClientRect(),b=wish.getBoundingClientRect();let pad=12,maxX=Math.max(pad,r.width-b.width-pad),maxY=Math.max(45,(r.height-b.height)/2-8);let x=pad+Math.random()*(maxX-pad),y=(r.height-b.height)/2+(Math.random()-.5)*2*maxY;wish.style.left=x+'px';wish.style.top=y+'px';wish.style.transform=`translate(-50%,-50%) rotate(${(Math.random()*12-6).toFixed(1)}deg)`;bubble.textContent=messages[Math.min(escapes-1,messages.length-1)];bubble.classList.add('show');beep(escapes%2?620:440);laugh();if(escapes===3||escapes===5)showMouse();if(escapes>=5){wish.dataset.caught='true';wish.textContent='2027';wish.style.left='50%';wish.style.top='50%';wish.style.transform='translate(-50%,-50%)';wish.classList.add('done');bubble.textContent='Fine. You caught me! Tap 2027 🥳';showToast('You caught the wish button!');}else if(escapes%3===0)showToast('The wish button has escaped again.');}
+function moveWish(){if(done||wish.dataset.caught==='true')return;escapes++;let r=wrap.getBoundingClientRect(),b=wish.getBoundingClientRect();let pad=12,maxX=Math.max(pad,r.width-b.width-pad),maxY=Math.max(24,(r.height-b.height)/2-8);let x=pad+Math.random()*(maxX-pad),y=(r.height-b.height)/2+(Math.random()-.5)*2*maxY;wish.style.left=x+'px';wish.style.top=y+'px';wish.style.transform=`translate(-50%,-50%) rotate(${(Math.random()*12-6).toFixed(1)}deg)`;bubble.textContent=messages[Math.min(escapes-1,messages.length-1)];bubble.classList.add('show');laugh();playLaugh();if(escapes===3||escapes===5)showMouse();if(escapes>=5){wish.dataset.caught='true';wish.textContent='2027';wish.style.left='50%';wish.style.top='50%';wish.style.transform='translate(-50%,-50%)';wish.classList.add('done');bubble.textContent='Fine. You caught me! Tap 2027 🥳';showToast('You caught the wish button!');}else if(escapes%3===0)showToast('The wish button has escaped again.');}
 function showMouse(){if(mouse.classList.contains('show'))return;mouseTalk.textContent=['I tried catching it too! 😂','It escaped me. I have tiny legs!','I give up. See you in 2027!'][Math.floor(Math.random()*3)];mouse.classList.remove('show');void mouse.offsetWidth;mouse.classList.add('show');beep(740,.12)}
 wish.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')moveWish()});
 wish.addEventListener('click',e=>{e.preventDefault();if(wish.dataset.caught==='true')openScene();else moveWish()});
@@ -256,6 +262,12 @@ const pick=()=>sprites[Math.random()*sprites.length|0];
 function rainBurst(n){for(let i=0;i<70*n;i++)drops.push({x:Math.random()*innerWidth,y:-Math.random()*innerHeight,vx:(Math.random()-.5)*.6,vy:1.2+Math.random()*2,g:0,s:14+Math.random()*18,img:pick()});drops=drops.slice(-900)}
 function pop(x,y){for(let i=0;i<22;i++){const a=i/22*Math.PI*2,v=1.5+Math.random()*2.5;drops.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:.06,s:12+Math.random()*10,img:pick(),life:60})}}
 (function fall(){rc.clearRect(0,0,rain.width,rain.height);drops=drops.filter(d=>d.y<innerHeight+30&&d.life!==0);for(const d of drops){d.x+=d.vx+Math.sin(d.y/40)*.4;d.y+=d.vy;d.vy+=d.g;if(d.life)d.life--;rc.drawImage(d.img,d.x-(d.w||d.s)/2,d.y-d.s/2,d.w||d.s,d.s)}requestAnimationFrame(fall)})();
+
+// ===== Laugh sound on every escape =====
+const laughSound=new Audio('music/laugh.mp3');laughSound.preload='auto';let userMuted=false;
+function playLaugh(){if(userMuted)return;laughSound.currentTime=0;song.volume=.15;laughSound.play().catch(()=>song.volume=.6)}
+laughSound.addEventListener('ended',()=>song.volume=.6);
+$('#sound').addEventListener('click',()=>setTimeout(()=>{userMuted=!soundOn;if(userMuted){laughSound.pause();song.volume=.6}}));
 
 // ===== Laughing rain and laughing Earth =====
 const laughs=['😂','🤣','😆'].map(ch=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.font='48px serif';x.textAlign='center';x.textBaseline='middle';x.fillText(ch,32,36);return c});
