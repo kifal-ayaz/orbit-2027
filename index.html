@@ -120,6 +120,8 @@ svg,img{-webkit-user-drag:none}
 .vids button{font:800 14px "Nunito Sans",sans-serif;padding:10px 8px;border:0;border-radius:20px;background:#2b2350;color:#ffe4a6;cursor:pointer}
 .player{position:fixed;inset:0;z-index:40;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:18px;background:#000e}
 .player.show{display:flex}.player video{width:min(100%,720px);max-height:70vh;border-radius:14px;background:#000}.player p{margin:0;text-align:center}
+.party .celebrate-launch{background:none;border:0;box-shadow:none;font-size:38px;animation:float 2.4s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-10px) scale(1.08)}}
 </style></head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="willie" viewBox="0 0 120 155">
@@ -148,7 +150,7 @@ svg,img{-webkit-user-drag:none}
     <div class="season-label" id="season">DECEMBER · WINTER SKY</div><div class="earth-cloud">🌍 Earth says: “I complete one revolution around the Sun, and humans get so happy 😝 I don’t know why!”</div>
   </section>
   <div class="wish-wrap" id="wishWrap"><div class="bubble" id="bubble">You can't catch me until it is 2027 🥳</div><button class="wish" id="wish">2027</button></div>
-  <div class="below">Drag Earth through all four seasons <span id="badges"><i>❄️</i><i>🌸</i><i>☀️</i><i>🍂</i></span><br>Tap the Sun, the planets or the sky.</div>
+  <div class="below">Drag Earth through all four seasons <span id="badges"><i>❄️</i><i>🌸</i><i>☀️</i><i>🍂</i></span><br>Tap the planets or the sky.</div>
   <div class="footer">Made of stardust & friendship</div>
 </main>
 <div class="mouse" id="mouse"><div class="mouse-talk" id="mouseTalk">I tried catching it too! 😂</div><svg viewBox="0 0 120 155" aria-hidden="true"><use href="#willie"/></svg></div>
@@ -159,7 +161,7 @@ svg,img{-webkit-user-drag:none}
 <div class="countdown" id="countdown"><div class="count-card"><div class="eyebrow">The next revolution begins</div><h2>HAPPY NEW YEAR<br>2027!</h2><p>MAKE A WISH. KEEP THE MAGIC.</p><button class="return-btn" id="closeCountdown">Spin the Earth freely 🌍</button></div></div><canvas class="fire" id="fire"></canvas>
 <script>
 const $=s=>document.querySelector(s), wish=$('#wish'), wrap=$('#wishWrap'), bubble=$('#bubble'), toast=$('#toast'), mouse=$('#mouse'), mouseTalk=$('#mouseTalk');let escapes=0,done=false,soundOn=false,audioCtx=null,toastTimer,mouseTimer;
-const messages=['Oops! Too slow 😂','You can’t catch me!','You can’t catch me until it is 2027 🥳','Seriously? Give it a rest!','Okay, okay… you win. Tap 2027!'];
+const messages=['Oops! Too slow 😂','You can’t catch 2027','You can’t catch 2027 🥳','Seriously? Give it a rest!','Okay, okay… you win. Tap 2027!'];
 function showToast(t){toast.textContent=t;toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('show'),2300)}
 function beep(freq=520,dur=.08){if(!soundOn)return;try{audioCtx ||= new (window.AudioContext||window.webkitAudioContext)();let o=audioCtx.createOscillator(),g=audioCtx.createGain();o.frequency.value=freq;o.type='sine';g.gain.setValueAtTime(.045,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+dur);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+dur)}catch(e){}}
 function moveWish(){if(done||wish.dataset.caught==='true')return;escapes++;let r=wrap.getBoundingClientRect(),b=wish.getBoundingClientRect();let pad=12,maxX=Math.max(pad,r.width-b.width-pad),maxY=Math.max(24,(r.height-b.height)/2-8);let x=pad+Math.random()*(maxX-pad),y=(r.height-b.height)/2+(Math.random()-.5)*2*maxY;wish.style.left=x+'px';wish.style.top=y+'px';wish.style.transform=`translate(-50%,-50%) rotate(${(Math.random()*12-6).toFixed(1)}deg)`;bubble.textContent=messages[Math.min(escapes-1,messages.length-1)];bubble.classList.add('show');laugh();playLaugh();if(escapes===3||escapes===5)showMouse();if(escapes>=5){wish.dataset.caught='true';wish.textContent='2027';wish.style.left='50%';wish.style.top='50%';wish.style.transform='translate(-50%,-50%)';wish.classList.add('done');bubble.textContent='Fine. You caught me! Tap 2027 🥳';showToast('You caught the wish button!');}else if(escapes%3===0)showToast('The wish button has escaped again.');}
@@ -280,7 +282,7 @@ let laughTimer;
 const catchText=document.createElement('canvas');catchText.width=336;catchText.height=48;
 {const x=catchText.getContext('2d');x.font='800 28px "Nunito Sans",sans-serif';x.textAlign='center';x.textBaseline='middle';x.lineWidth=6;x.lineJoin='round';x.strokeStyle='#2b1e45';x.strokeText('catch it if you can',168,24,328);x.fillStyle='#ffe4a6';x.fillText('catch it if you can',168,24,328)}
 function laugh(){for(let i=0;i<9;i++){const words=i%3===2,size=24+Math.random()*14;drops.push({x:words?90+Math.random()*Math.max(0,innerWidth-180):Math.random()*innerWidth,y:-20-Math.random()*innerHeight*.5,vx:words?0:(Math.random()-.5)*.6,vy:3+Math.random()*2,g:.03,s:words?24:size,w:words?168:0,img:words?catchText:laughs[i%3]})}drops=drops.slice(-900);
- const el=document.querySelector('.earth');el.classList.add('laugh');document.querySelector('.universe').scrollIntoView({block:'nearest',behavior:'smooth'});speak('You can’t catch it! 🤣',1800);clearTimeout(laughTimer);laughTimer=setTimeout(()=>el.classList.remove('laugh'),1800)}
+ const el=document.querySelector('.earth');el.classList.add('laugh');document.querySelector('.universe').scrollIntoView({block:'nearest',behavior:'smooth'});speak('You can’t catch 2027 🤣',1800);clearTimeout(laughTimer);laughTimer=setTimeout(()=>el.classList.remove('laugh'),1800)}
 
 // ===== Wish scene: Mickey flies out of the Earth with a whiteboard =====
 const scene=$('#scene'),hero=$('#hero'),wtext=$('#wtext');let typer,placer,soundBefore=false;
