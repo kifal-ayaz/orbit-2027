@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#080d20"><title>ORBIT 2027 — One More Revolution</title>
+<meta name="theme-color" content="#080d20"><title>Orbit 2026 Ends</title>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,700&family=Nunito+Sans:wght@400;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#080d20;--ink:#f5f3ff;--muted:#aab1d0;--gold:#ffd98a;--violet:#b9a1ff;--season:#172b4b;--glow:rgba(157,174,255,.22)}
@@ -104,6 +104,11 @@ body:before{content:"";position:fixed;inset:-20%;pointer-events:none;background:
 .party{z-index:19}.party.intro-on{z-index:32}
 @media(max-width:520px){#timer span{min-width:74px}#timer b{font-size:27px}}
 @media(max-height:700px){.intro{margin-top:18px}}
+*,*:before,*:after{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+svg,img{-webkit-user-drag:none}
+.face{position:absolute;inset:0;z-index:3;display:grid;place-items:center;font-size:clamp(44px,9vw,66px);opacity:0;pointer-events:none}
+.earth.laugh .face{opacity:1;animation:giggle .3s ease-in-out infinite}
+@keyframes giggle{25%{transform:rotate(-16deg) scale(1.1)}75%{transform:rotate(16deg)}}
 </style></head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="willie" viewBox="0 0 120 155">
@@ -123,17 +128,17 @@ body:before{content:"";position:fixed;inset:-20%;pointer-events:none;background:
 <canvas id="sky"></canvas><div class="grain"></div>
 <main>
   <div class="topline"><span class="brand">✦ ORBIT 2027</span><button class="sound" id="sound" aria-label="Toggle sound">♪ SOUND OFF</button></div>
-  <header class="intro"><div class="eyebrow">A little universe, a little mischief</div><h1>One More Orbit</h1><p>One more revolution around the Sun. Then, a whole new year.</p><div id="timer" role="timer"></div></header>
+  <header class="intro"><h1>Orbit 2026 Ends</h1><p>One more revolution around the Sun. Then, a whole new year.</p><div id="timer" role="timer"></div></header>
   <section class="universe" aria-label="Animated solar system">
-    <div class="orbit"></div><button class="sun" aria-label="Tap the Sun for a fortune"></button>
-    <div class="earth-orbit"><div class="earth"><div class="moon-orbit"><div class="moon"></div></div></div></div>
+    <div class="orbit"></div><button class="sun" aria-label="Sun"></button>
+    <div class="earth-orbit"><div class="earth"><span class="face" aria-hidden="true">😂</span><div class="moon-orbit"><div class="moon"></div></div></div></div>
     <button class="planet mars" data-message="Mars says: please stop moving the planets. 🔴" aria-label="Mars"></button>
     <button class="planet saturn" data-message="Saturn's rings are just cosmic accessories. ✨" aria-label="Saturn"></button>
     <div class="season-label" id="season">DECEMBER · WINTER SKY</div><div class="earth-cloud">🌍 Earth says: “I complete one revolution around the Sun, and humans get so happy 😝 I don’t know why!”</div>
   </section>
-  <div class="wish-wrap" id="wishWrap"><div class="bubble" id="bubble">You can't catch me until it is 2027 🥳</div><button class="wish" id="wish">Make a wish ✨</button></div>
+  <div class="wish-wrap" id="wishWrap"><div class="bubble" id="bubble">You can't catch me until it is 2027 🥳</div><button class="wish" id="wish">2027</button></div>
   <div class="below">Drag Earth through all four seasons <span id="badges"><i>❄️</i><i>🌸</i><i>☀️</i><i>🍂</i></span><br>Tap the Sun, the planets or the sky.</div>
-  <div class="footer">Made of stardust, friendship & questionable decisions</div>
+  <div class="footer">Made of stardust & friendship</div>
 </main>
 <div class="mouse" id="mouse"><div class="mouse-talk" id="mouseTalk">I tried catching it too! 😂</div><svg viewBox="0 0 120 155" aria-hidden="true"><use href="#willie"/></svg></div>
 <div class="scene" id="scene"><div class="flyer"><svg class="hero" id="hero" viewBox="0 0 120 155" role="img" aria-label="Mickey Mouse"><use href="#willie"/></svg><div class="wboard"><p id="wtext"></p></div></div><button class="return-btn" id="closeScene">Back to orbit</button></div><canvas id="rain"></canvas><div class="blackout" id="blackout"></div><div class="party" id="party" hidden><span class="party-label">Click here for fun</span><button class="celebrate-launch" id="celebrateLaunch" aria-label="Click here for fun">🎉</button></div><div class="earth-say" id="earthSay" role="status"></div><div class="toast" id="toast"></div><div class="wish-result" id="wishResult"><div class="wish-result-card"><div class="eyebrow">WISH RECEIVED ✨</div><h2>Your wish is on its way.</h2><p>The universe heard you. Tap the 🎉 floating at the side for a celebration.</p><div><button class="return-btn" id="returnOrbit">Back to orbit</button></div></div></div>
@@ -143,14 +148,13 @@ body:before{content:"";position:fixed;inset:-20%;pointer-events:none;background:
 <div class="countdown" id="countdown"><div class="count-card"><div class="eyebrow">The next revolution begins</div><h2>HAPPY NEW YEAR<br>2027!</h2><p>MAKE A WISH. KEEP THE MAGIC.</p><button class="return-btn" id="closeCountdown">Spin the Earth freely 🌍</button></div></div><canvas class="fire" id="fire"></canvas>
 <script>
 const $=s=>document.querySelector(s), wish=$('#wish'), wrap=$('#wishWrap'), bubble=$('#bubble'), toast=$('#toast'), mouse=$('#mouse'), mouseTalk=$('#mouseTalk');let escapes=0,done=false,soundOn=false,audioCtx=null,toastTimer,mouseTimer;
-const messages=['Oops! Too slow 😂','You can’t catch me!','You can’t catch me until it is 2027 🥳','Seriously? Give it a rest!','Okay, okay… you win. Make your wish!'];
+const messages=['Oops! Too slow 😂','You can’t catch me!','You can’t catch me until it is 2027 🥳','Seriously? Give it a rest!','Okay, okay… you win. Tap 2027!'];
 function showToast(t){toast.textContent=t;toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('show'),2300)}
 function beep(freq=520,dur=.08){if(!soundOn)return;try{audioCtx ||= new (window.AudioContext||window.webkitAudioContext)();let o=audioCtx.createOscillator(),g=audioCtx.createGain();o.frequency.value=freq;o.type='sine';g.gain.setValueAtTime(.045,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+dur);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+dur)}catch(e){}}
-function moveWish(){if(done||wish.dataset.caught==='true')return;escapes++;let r=wrap.getBoundingClientRect(),b=wish.getBoundingClientRect();let pad=12,maxX=Math.max(pad,r.width-b.width-pad),maxY=Math.max(45,(r.height-b.height)/2-8);let x=pad+Math.random()*(maxX-pad),y=(r.height-b.height)/2+(Math.random()-.5)*2*maxY;wish.style.left=x+'px';wish.style.top=y+'px';wish.style.transform=`translate(-50%,-50%) rotate(${(Math.random()*12-6).toFixed(1)}deg)`;bubble.textContent=messages[Math.min(escapes-1,messages.length-1)];bubble.classList.add('show');beep(escapes%2?620:440);if(escapes===3||escapes===5)showMouse();if(escapes>=5){wish.dataset.caught='true';wish.textContent='Okay, you caught me — make a wish ✨';wish.style.left='50%';wish.style.top='50%';wish.style.transform='translate(-50%,-50%)';wish.classList.add('done');bubble.textContent='Fine. You caught me! Your wish is next. 🥳';showToast('You caught the wish button!');}else if(escapes%3===0)showToast('The wish button has escaped again.');}
+function moveWish(){if(done||wish.dataset.caught==='true')return;escapes++;let r=wrap.getBoundingClientRect(),b=wish.getBoundingClientRect();let pad=12,maxX=Math.max(pad,r.width-b.width-pad),maxY=Math.max(45,(r.height-b.height)/2-8);let x=pad+Math.random()*(maxX-pad),y=(r.height-b.height)/2+(Math.random()-.5)*2*maxY;wish.style.left=x+'px';wish.style.top=y+'px';wish.style.transform=`translate(-50%,-50%) rotate(${(Math.random()*12-6).toFixed(1)}deg)`;bubble.textContent=messages[Math.min(escapes-1,messages.length-1)];bubble.classList.add('show');beep(escapes%2?620:440);laugh();if(escapes===3||escapes===5)showMouse();if(escapes>=5){wish.dataset.caught='true';wish.textContent='2027';wish.style.left='50%';wish.style.top='50%';wish.style.transform='translate(-50%,-50%)';wish.classList.add('done');bubble.textContent='Fine. You caught me! Tap 2027 🥳';showToast('You caught the wish button!');}else if(escapes%3===0)showToast('The wish button has escaped again.');}
 function showMouse(){if(mouse.classList.contains('show'))return;mouseTalk.textContent=['I tried catching it too! 😂','It escaped me. I have tiny legs!','I give up. See you in 2027!'][Math.floor(Math.random()*3)];mouse.classList.remove('show');void mouse.offsetWidth;mouse.classList.add('show');beep(740,.12)}
-const LOCK_WISH=false; // set true at the very end: the button will run away
-wish.addEventListener('pointerenter',()=>{if(LOCK_WISH)moveWish()});
-wish.addEventListener('click',e=>{e.preventDefault();if(LOCK_WISH){wish.dataset.caught='';escapes%=4;moveWish();return}openScene()});
+wish.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')moveWish()});
+wish.addEventListener('click',e=>{e.preventDefault();if(wish.dataset.caught==='true')openScene();else moveWish()});
 // Original, gentle celebratory background melody (starts only after the visitor taps 🎉).
 let musicTimer=null,musicStep=0,musicNodes=[];const melody=[523.25,659.25,783.99,659.25,587.33,698.46,880,698.46,523.25,659.25,783.99,1046.5,880,783.99,659.25,587.33];
 function playNote(freq,when,duration=.42){if(!audioCtx)return;const o=audioCtx.createOscillator(),g=audioCtx.createGain(),filter=audioCtx.createBiquadFilter();o.type='sine';o.frequency.setValueAtTime(freq,when);filter.type='lowpass';filter.frequency.value=1800;g.gain.setValueAtTime(.0001,when);g.gain.exponentialRampToValueAtTime(.055,when+.035);g.gain.exponentialRampToValueAtTime(.0001,when+duration);o.connect(filter);filter.connect(g);g.connect(audioCtx.destination);o.start(when);o.stop(when+duration+.03);musicNodes.push(o);o.onended=()=>{musicNodes=musicNodes.filter(n=>n!==o)}}
@@ -213,8 +217,7 @@ earth.addEventListener('pointermove',e=>{if(!held)return;const p=pointerAngle(e)
 function release(){if(!held)return;held=window.earthHeld=false;earth.classList.remove('held');travel=0;if(limitSaid)speak(say.textContent,2500);limitSaid=false}
 ['pointerup','pointercancel','lostpointercapture'].forEach(n=>earth.addEventListener(n,release));
 earth.addEventListener('keydown',e=>{const k={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(k){e.preventDefault();angle+=k*.15;target=angle}});
-function happy(){if(!held){speak('Humans are happy 😝',4500)}}
-setTimeout(()=>{happy();setInterval(happy,30000)},12000);
+setTimeout(()=>speak('Smell of jealousy from Saturn 😝',4000),9800);
 
 function drawBit(p,age){const k=1-age/p.life;ctx.save();ctx.translate(p.x+p.vx*age/16,p.y+p.vy*age/16);ctx.rotate(p.r+age*p.spin);ctx.globalAlpha=k;ctx.shadowBlur=5;const z=p.size;
  if(p.type==='snow'){ctx.shadowColor='#cfeaff';ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(0,0,z*.6,0,TAU);ctx.fill()}
@@ -252,23 +255,31 @@ const sprites=[['✿','#ffb6d6'],['✿','#d6b6ff'],['★','#ffe58a'],['❄','#df
 const pick=()=>sprites[Math.random()*sprites.length|0];
 function rainBurst(n){for(let i=0;i<70*n;i++)drops.push({x:Math.random()*innerWidth,y:-Math.random()*innerHeight,vx:(Math.random()-.5)*.6,vy:1.2+Math.random()*2,g:0,s:14+Math.random()*18,img:pick()});drops=drops.slice(-900)}
 function pop(x,y){for(let i=0;i<22;i++){const a=i/22*Math.PI*2,v=1.5+Math.random()*2.5;drops.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:.06,s:12+Math.random()*10,img:pick(),life:60})}}
-(function fall(){rc.clearRect(0,0,rain.width,rain.height);drops=drops.filter(d=>d.y<innerHeight+30&&d.life!==0);for(const d of drops){d.x+=d.vx+Math.sin(d.y/40)*.4;d.y+=d.vy;d.vy+=d.g;if(d.life)d.life--;rc.drawImage(d.img,d.x-d.s/2,d.y-d.s/2,d.s,d.s)}requestAnimationFrame(fall)})();
+(function fall(){rc.clearRect(0,0,rain.width,rain.height);drops=drops.filter(d=>d.y<innerHeight+30&&d.life!==0);for(const d of drops){d.x+=d.vx+Math.sin(d.y/40)*.4;d.y+=d.vy;d.vy+=d.g;if(d.life)d.life--;rc.drawImage(d.img,d.x-(d.w||d.s)/2,d.y-d.s/2,d.w||d.s,d.s)}requestAnimationFrame(fall)})();
+
+// ===== Laughing rain and laughing Earth =====
+const laughs=['😂','🤣','😆'].map(ch=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.font='48px serif';x.textAlign='center';x.textBaseline='middle';x.fillText(ch,32,36);return c});
+let laughTimer;
+const catchText=document.createElement('canvas');catchText.width=336;catchText.height=48;
+{const x=catchText.getContext('2d');x.font='800 28px "Nunito Sans",sans-serif';x.textAlign='center';x.textBaseline='middle';x.lineWidth=6;x.lineJoin='round';x.strokeStyle='#2b1e45';x.strokeText('catch it if you can',168,24,328);x.fillStyle='#ffe4a6';x.fillText('catch it if you can',168,24,328)}
+function laugh(){for(let i=0;i<9;i++){const words=i%3===2,size=24+Math.random()*14;drops.push({x:words?90+Math.random()*Math.max(0,innerWidth-180):Math.random()*innerWidth,y:-20-Math.random()*innerHeight*.5,vx:words?0:(Math.random()-.5)*.6,vy:3+Math.random()*2,g:.03,s:words?24:size,w:words?168:0,img:words?catchText:laughs[i%3]})}drops=drops.slice(-900);
+ const el=document.querySelector('.earth');el.classList.add('laugh');document.querySelector('.universe').scrollIntoView({block:'nearest',behavior:'smooth'});speak('You can’t catch it! 🤣',1800);clearTimeout(laughTimer);laughTimer=setTimeout(()=>el.classList.remove('laugh'),1800)}
 
 // ===== Wish scene: Mickey flies out of the Earth with a whiteboard =====
 const scene=$('#scene'),hero=$('#hero'),wtext=$('#wtext');let typer,placer,soundBefore=false;
 const wishes=['May your 2027 be full of laughter, kindness and lovely surprises!','May every dream you carry into 2027 find its way to you!','Wishing you good health, good friends and a bright 2027!'];let wishNo=0;
-function openScene(){window.sceneOn=true;soundBefore=soundOn;startMusic();const e=earth.getBoundingClientRect(),ex=e.left+e.width/2,ey=e.top+e.height/2;scene.style.setProperty('--ex',ex+'px');scene.style.setProperty('--ey',ey+'px');
+function openScene(){window.sceneOn=true;soundBefore=soundOn;if(!hasSong)startMusic();const e=earth.getBoundingClientRect(),ex=e.left+e.width/2,ey=e.top+e.height/2;scene.style.setProperty('--ex',ex+'px');scene.style.setProperty('--ey',ey+'px');
  const h=hero.getBoundingClientRect();scene.style.setProperty('--dx',ex-(h.left+h.width/2)+'px');scene.style.setProperty('--dy',ey-(h.top+h.height/2)+'px');
  wtext.textContent='';scene.classList.add('show');const note=wishes[wishNo++%wishes.length];
  placer=setTimeout(()=>{rainBurst(2);let i=0;typer=setInterval(()=>{wtext.textContent=note.slice(0,++i);if(i>=note.length)clearInterval(typer)},45)},1500)}
-$('#closeScene').addEventListener('click',()=>{clearTimeout(placer);clearInterval(typer);scene.classList.remove('show');window.sceneOn=false;stopMusic();soundOn=soundBefore;$('#sound').textContent=soundOn?'♪ SOUND ON':'♪ SOUND OFF'});
+$('#closeScene').addEventListener('click',()=>{clearTimeout(placer);clearInterval(typer);scene.classList.remove('show');window.sceneOn=false;stopMusic();if(!hasSong){soundOn=soundBefore;$('#sound').textContent=soundOn?'♪ SOUND ON':'♪ SOUND OFF'}});
 addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(window.sceneOn)$('#closeScene').click();else{$('#closeCountdown').click();endIntro()}});
 
 // ===== Little things to discover =====
 const found=new Set();
 function collect(i){if(found.has(i))return;found.add(i);$('#badges').children[i].classList.add('got');if(found.size===4){rainBurst(3);showToast('You travelled a whole year! 🏆')}}
-const fortunes=['2027 forecast: more chai, less stress ☕','An exam will go better than you fear 📚','Someone will make you laugh till it hurts 😂','A good surprise is on its way 🎁'];let f=0;
-$('.sun').addEventListener('click',e=>{const b=e.currentTarget.getBoundingClientRect();pop(b.left+b.width/2,b.top+b.height/2);showToast(fortunes[f++%fortunes.length])});
+$('.sun').addEventListener('click',e=>{const b=e.currentTarget.getBoundingClientRect();pop(b.left+b.width/2,b.top+b.height/2)});
+addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('pointerdown',e=>{if(!e.target.closest('button,.earth,.sun,.scene,.countdown,.blackout'))pop(e.clientX,e.clientY)});
 function countTick(){const d=Math.max(0,targetTime()-Date.now()),z=n=>String(Math.floor(n)).padStart(2,'0');$('#timer').innerHTML=d?[[d/36e5,'hours'],[d/6e4%60,'minutes'],[d/1e3%60,'seconds']].map(([n,l])=>`<span><b>${z(n)}</b>${l}</span>`).join(''):'<strong>2027 is here! 🎉</strong>'}countTick();setInterval(countTick,1000);
 // ===== The blue line: paint the whole orbit to complete a year =====
@@ -285,7 +296,7 @@ function paint(){
  if(painted.size===360){painted.clear();years++;speak('You completed a year! 🎉',5000);showToast('Years completed: '+years);rainBurst(2)}
  const m=Math.floor(((((angle+Math.PI/2)/TAU)%1+1)%1)*12);
  if(m!==lastMonth){lastMonth=m;showToast(NOTES[m])}}
-const NOTES=['January: fresh pages 📖','February: warm cups ☕','March: first blossoms 🌸','April: little rains 🌦️','May: long evenings 🌇','June: mango season 🥭','July: monsoon songs 🌧️','August: green everywhere 🌿','September: new chapters ✏️','October: golden leaves 🍂','November: cosy nights 🧣','December: one more orbit 🌍']; 
+const NOTES=['January: fresh pages 📖','February: warm cups ☕','March: first blossoms 🌸','April: little rains 🌦️','May: long evenings 🌇','June: mango season 🥭','July: monsoon songs 🌧️','August: green everywhere 🌿','September: new chapters ✏️','October: golden leaves 🍂','November: cosy nights 🧣','December: Orbit 2026 ends 🌍']; 
 function drawYear(){paint();if(!painted.size)return;const c=center(),step=TAU/360;ctx.save();ctx.strokeStyle='#4db8ff';ctx.lineWidth=2;ctx.shadowColor='#4db8ff';ctx.shadowBlur=4;ctx.beginPath();
  for(const b of painted){const t=b*step,x=c.a*Math.cos(t),y=c.b*Math.sin(t);ctx.moveTo(c.x+x*Math.cos(TILT)-y*Math.sin(TILT),c.y+x*Math.sin(TILT)+y*Math.cos(TILT));ctx.ellipse(c.x,c.y,c.a,c.b,TILT,t,t+step*1.2)}ctx.stroke();ctx.restore()}
 
@@ -295,4 +306,14 @@ function shoot(){if(window.sceneOn)return;star.style.top=(8+Math.random()*60)+'%
 star.addEventListener('pointerdown',e=>{star.classList.remove('go');pop(e.clientX,e.clientY);showToast(`Star caught! ${++caught} so far ⭐`);if(caught%5===0)rainBurst(3)});
 setTimeout(()=>{shoot();setInterval(shoot,14000)},18000);
 window.tailReady=true;requestAnimationFrame(orbitFrame);
+
+// ===== Background song: put your file at music/song.mp3 =====
+const song=new Audio('music/song.mp3');song.loop=true;song.volume=.6;var hasSong=true;
+song.addEventListener('error',()=>hasSong=false);
+function syncSong(){if(soundOn&&hasSong)song.play().catch(()=>{});else song.pause()}
+function firstTap(e){removeEventListener('pointerup',firstTap,true);removeEventListener('keydown',firstTap,true);
+ if(!hasSong||(e.target.closest&&e.target.closest('#sound')))return;soundOn=true;$('#sound').textContent='♪ SOUND ON';syncSong()}
+addEventListener('pointerup',firstTap,true);addEventListener('keydown',firstTap,true);
+$('#sound').addEventListener('click',()=>{removeEventListener('pointerup',firstTap,true);syncSong()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)song.pause();else syncSong()});
 </script></body></html>
